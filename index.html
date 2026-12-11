@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Knowledge Graph</title>
+  <meta name="description" content="Write notes and watch them connect themselves into an interactive knowledge graph. No account, no server — everything stays in your browser." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Personal Knowledge Graph</h1>
+        <p>Notes that connect themselves — entities, tags &amp; [[wiki links]]</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="exportJsonBtn" type="button">Export JSON</button>
+      <button id="exportMdBtn" type="button">Export Markdown</button>
+      <label class="button-like" for="importFile">Import JSON</label>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
+      <button id="resetSeedBtn" type="button" class="ghost">Restore samples</button>
+    </div>
+  </header>
+
+  <p id="statusMessage" class="status" role="status" aria-live="polite"></p>
+
+  <main class="layout">
+    <!-- Left: search + note list -->
+    <section class="panel list-panel" aria-label="Notes">
+      <div class="panel-head">
+        <h2>Notes</h2>
+        <button id="newNoteBtn" type="button" class="primary">+ New note</button>
+      </div>
+      <input id="searchInput" type="search" placeholder="Search title, body, tag or entity…" aria-label="Search notes" />
+      <label class="field-label" for="tagFilter">Filter by tag</label>
+      <select id="tagFilter">
+        <option value="">All tags</option>
+      </select>
+      <div id="tagChips" class="chips" aria-label="Tags"></div>
+      <ul id="noteList" class="note-list"></ul>
+      <p id="emptyListMessage" class="muted" hidden>No notes match. Try clearing the search or tag filter.</p>
+    </section>
+
+    <!-- Middle: editor -->
+    <section class="panel editor-panel" aria-label="Note editor">
+      <div class="panel-head">
+        <h2 id="editorHeading">Editor</h2>
+        <span id="saveState" class="muted"></span>
+      </div>
+      <label class="field-label" for="noteTitle">Title</label>
+      <input id="noteTitle" type="text" placeholder="e.g. Machine Learning Basics" autocomplete="off" />
+      <label class="field-label" for="noteTags">Tags <span class="muted">(comma separated)</span></label>
+      <input id="noteTags" type="text" placeholder="ai, study, python" autocomplete="off" />
+      <label class="field-label" for="noteBody">Body</label>
+      <textarea id="noteBody" rows="12" placeholder="Write freely. Capitalized Phrases become entities, #hashtags become tags, and [[Another Note]] links to that note."></textarea>
+      <div class="editor-actions">
+        <button id="saveNoteBtn" type="button" class="primary">Save note</button>
+        <button id="deleteNoteBtn" type="button" class="danger">Delete</button>
+      </div>
+      <div class="extract-box">
+        <h3>Detected in this note</h3>
+        <p><strong>Entities:</strong> <span id="entityPreview" class="muted">—</span></p>
+        <p><strong>Tags:</strong> <span id="tagPreview" class="muted">—</span></p>
+        <p><strong>Wiki links:</strong> <span id="wikiPreview" class="muted">—</span></p>
+        <p><strong>Connected to:</strong> <span id="connectionPreview" class="muted">—</span></p>
+      </div>
+    </section>
+
+    <!-- Right: graph + stats -->
+    <section class="panel graph-panel" aria-label="Knowledge graph and statistics">
+      <div class="panel-head">
+        <h2>Graph</h2>
+        <button id="resetViewBtn" type="button" class="ghost">Reset view</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="graphCanvas" aria-label="Interactive graph of connected notes. Drag nodes, scroll to zoom, drag background to pan, click a node to open it."></canvas>
+      </div>
+      <p class="muted hint">Drag a node to move it · scroll to zoom · drag empty space to pan · click a node to open it. Neighbours of the selected note are highlighted.</p>
+
+      <h2 class="stats-heading">Stats</h2>
+      <div class="stat-grid">
+        <div class="stat"><span id="statNotes" class="stat-value">0</span><span class="stat-label">Notes</span></div>
+        <div class="stat"><span id="statEntities" class="stat-value">0</span><span class="stat-label">Entities</span></div>
+        <div class="stat"><span id="statLinks" class="stat-value">0</span><span class="stat-label">Links</span></div>
+        <div class="stat"><span id="statTags" class="stat-value">0</span><span class="stat-label">Tags</span></div>
+        <div class="stat"><span id="statAvgDegree" class="stat-value">0</span><span class="stat-label">Avg. connections</span></div>
+        <div class="stat"><span id="statOrphans" class="stat-value">0</span><span class="stat-label">Orphan notes</span></div>
+      </div>
+      <h3>Most connected</h3>
+      <ul id="mostConnectedList" class="plain-list"></ul>
+      <h3>Orphan notes <span class="muted">(no links yet)</span></h3>
+      <ul id="orphanList" class="plain-list"></ul>
+      <h3>Top entities</h3>
+      <div id="topEntities" class="chips"></div>
+      <h3>Unresolved [[wiki links]]</h3>
+      <ul id="unresolvedList" class="plain-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Your notes never leave this browser — they are stored in <code>localStorage</code>. Export JSON regularly to keep a backup.</p>
+  </footer>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
